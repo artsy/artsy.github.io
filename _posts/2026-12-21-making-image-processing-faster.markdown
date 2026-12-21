@@ -86,13 +86,13 @@ Some ideas we chose not to ship at all. A few would have changed image quality a
 
 Others were simply too tricky to review, for me and for a few other engineers I asked. If we can’t confidently review a change, we can’t confidently ship it, so I decided against those too.
 
-Moving like this, trying many ideas and dropping most of them, is only possible with a smart AI reviewer on every change, and the trust that builds from it. Without that, most ideas would have been too expensive to even try.
-
-I’ll write a separate article about our AI reviewer and how we built that trust, so keep an eye on the Artsy engineering blog.
-
 ## What I learned, and what’s next
 
 The biggest thing I learned is that the price of shipping changes like these is much lower than we thought, once you invest some time looking into it with AI. Every constraint we had around understanding a whole system, or around the complexity of making changes safely, deserves a second look. A harness, a way to review and a way to ship small are what let us move fast and safely. Today, Gemini is about three times more efficient, at more than twice the load, with the same images.
+
+The review part was the surprise for me. Trying many ideas and dropping most of them only works with a smart AI reviewer on every change. One that weighs the context and the knowledge in the repo, but also the blast radius and the risks, with the services that talk to it in mind. And the trust that builds from it. Without that, most ideas would have been too expensive to even try.
+
+I’ll write a separate article about our AI reviewer and how we built that trust, so keep an eye on the Artsy engineering blog.
 
 And we’re not alone in this. Across the industry, people are revisiting things they had made peace with, and finding the same. I think the next few years will bring improvements that used to feel out of reach, to services, frameworks and even languages we thought were done improving.
 
