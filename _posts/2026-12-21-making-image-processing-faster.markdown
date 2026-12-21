@@ -96,4 +96,4 @@ The biggest thing I learned is that the price of shipping changes like these is 
 
 And we’re not alone in this. Across the industry, people are revisiting things they had made peace with, and finding the same. I think the next few years will bring improvements that used to feel out of reach, to services, frameworks and even languages we thought were done improving.
 
-And this was the cheap part. With more investment, the crazier ideas start to look possible too, like moving Gemini to a faster image library, or even rewriting parts of it in Rust, or in Rattle, the Rust-like language Anthropic just released for code that AI writes and proves correct.
+And this was the cheap part. With more investment, the crazier ideas start to look possible too, like moving Gemini to a faster image library, or even rewriting parts of it in Rust.
