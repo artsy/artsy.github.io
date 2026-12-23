@@ -14,7 +14,7 @@ categories: [ai, code-review, tooling, engineering]
 
 ## Where we started
 
-Almost a year ago, a teammate added an AI review to [Duchamp](https://github.com/artsy/duchamp), our public repo of shared GitHub workflows. It was a GitHub Action with a prompt asking Claude to review the pull request like a senior engineer. Each repo could add its own context, focus areas and paths to ignore in a small config file, today called `.agent-review.yml`. That was it. As simple as that.
+Almost a year ago, a teammate [added an AI review](https://github.com/artsy/duchamp/pull/47) to [Duchamp](https://github.com/artsy/duchamp), our public repo of shared GitHub workflows. It was a GitHub Action with a prompt asking Claude to review the pull request like a senior engineer. Each repo could add its own context, focus areas and paths to ignore in a small config file, today called `.agent-review.yml`. That was it. As simple as that.
 
 It was better than nothing. But we quickly realized it needed some tuning. It was pretty chatty, and dialing down the false positives was time consuming. Sometimes it reviewed pull requests that were still in progress, and some reviews took more than six minutes. It also struggled in repos where a lot of context is involved, like some of our private repositories with a lot of SQL queries and business knowledge.
 
