@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<!--[if IEMobile 7 ]><html class="no-js iem7"><![endif]-->
+<!--[if lt IE 9]><html class="no-js lte-ie8"><![endif]-->
+<!--[if (gt IE 8)|(gt IEMobile 7)|!(IEMobile)|!(IE)]><!--><html class="no-js" lang="en"><!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <title>Making Image Processing Faster: Compounding Small Wins with AI - Artsy Engineering</title>
+  <meta name="author" content="">
+
+  <link
+    rel="stylesheet"
+    type="text/css"
+    href="https://webfonts.artsy.net/all-webfonts.css"
+  />
+
+  
+  <meta name="description" content="
+  Author’s note: This article reflects my own experiences and opinions. AI helped me edit and organize the writing.
+
+
+Where we started
+
+As a produ...">
+  
+
+  <!-- http://t.co/dKP3o1e -->
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta property="og:image" content="http://artsy.github.io/images/artsy_oss_image.png" />
+  <meta property="og:image:type" content="image/png" />
+
+  
+  <link rel="canonical" href="https://artsy.github.io/blog/2026/12/21/making-image-processing-faster/">
+  <link rel="alternate" type="application/rss+xml" title="Artsy Engineering Blog" href="/feed">
+  <link rel="alternate" type="application/atom+xml" title="Podcast Feed" href="/podcast.xml" />
+
+  <link href="/favicon.ico" rel="icon">
+  <link href="/css/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
+
+  <script src="/javascripts/jquery-1.11.3.min.js"> </script>
+  <script src="/javascripts/gradient-fade.js"></script>
+  <script src="/javascripts/noframework.waypoints.min.js"></script>
+  <script src="/javascripts/sticky.min.js"></script>
+  <script src="/javascripts/custom-element.min.js"></script>
+  <script src="/javascripts/g-emoji-element.js"></script>
+  <script src="/javascripts/related-articles.js"></script>
+
+  
+
+  <link href="/feed.xml" rel="alternate" title="Artsy Engineering" type="application/atom+xml">
+  
+  <script type="text/javascript">
+    var _gaq = _gaq || [];
+    _gaq.push(['_setAccount', 'UA-12450662-3']);
+    _gaq.push(['_trackPageview']);
+
+    (function() {
+      var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+      ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+      var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+    })();
+  </script>
+
+
+</head>
+
+
+<link href="/css/epic.css" media="screen, projection" rel="stylesheet" type="text/css">
+
+
+
+<body>
+  <div>
+    <div id="bodywrapper">
+      <header>
+        <ul>
+          <li><a href="/">Artsy Engineering Blog</a></li>
+          <li><a href="https://www.artsy.net/jobs">Careers</a></li>
+          <li><a href="https://github.com/artsy">Github</a></li>
+        </ul>
+
+        <ul>
+          <li><a href="https://github.com/orgs/artsy/repositories?language=&q=&sort=&type=source">Our Open Source</a></li>
+          <li><a href="http://twitter.com/artsyopensource">@artsyopensource</a></li>
+          <li><a href="https://www.artsy.net">artsy.net</a></li>
+        </ul>
+      </header>
+
+      <section>
+        <header id="page">
+          <h1>Making Image Processing Faster: Compounding Small Wins with AI</h1>
+          <h3>
+          <!-- Yep, single line so the comma lines up right -->
+          By  Mounir Dhahri
+          </h3>
+          <time datetime="2026-12-21">Dec 21, 2026</time>
+        </header>
+
+        <article class='post'>
+          <blockquote>
+  <p><strong>Author’s note:</strong> This article reflects my own experiences and opinions. AI helped me edit and organize the writing.</p>
+</blockquote>
+
+<h2 id="where-we-started">Where we started</h2>
+
+<p>As a product based on images, we have a high bar for how we process images and what we show on our platforms.</p>
+
+<p>Getting images to show up right, on high end and low end devices, on different display types and across devices, operating systems and browsers isn’t an easy task. Especially at scale. With an infinite budget, yes maybe, but even so, processing such amounts of data with quality in mind is no joke.</p>
+
+<!-- more -->
+
+<p>At Artsy, this kind of work happens for us at a service that served us well over the years we call internally gemini. It’s basically a Ruby on Rails app with ImageMagick and Sidekiq workers that has been around since 2014 and that is at the core of our image processing work.</p>
+
+<p>Over the years, gemini grew in complexity and a lot of the knowledge around it is only now available in code. Gemini also isn’t the only service that grew in size, so did Artsy! We currently process around 340 thousand images a month, more than 1.7 million sizes, and the queue is serious. That meant that our processing times grew as well! Much more than we would have wanted them to. In client apps, that meant images started to take a while to show up, and we had to build across multiple projects multiple workarounds to improve the UX and make it look faster. Eventually, it became something we stopped questioning and made peace with. Media processing at scale is hard, and without expertise, time and resources, it is simply not possible. Or at least until recently.</p>
+
+<h2 id="questioning-old-constraints">Questioning old constraints</h2>
+
+<p>As we have been working on a new feature, also leaning heavily on images, I was about to default to using the same techniques we had before and call it a day, it’s also what my Opus wrote. But hearing the success stories from the community over the last few weeks, like <a href="https://x.com/sebmck/status/2134776696666820961">making React faster instead of forking it</a>, with some updates now up to 270x faster, made me think maybe we can do the same here. What if the previous constraints are not all valid? Spoiler, they were not.</p>
+
+<p>Here is how my journey went and how I set up the ground for myself.</p>
+
+<p>First of all, before making anything better, I needed to make sure I am not making anything worse.</p>
+
+<h2 id="a-harness-before-anything-else">A harness before anything else</h2>
+
+<p>This was one of the old constraints. Proving that a change doesn’t make our images worse always felt too expensive, so the safe choice was to not touch anything. So the first thing I built wasn’t an optimization, it was a way to check.</p>
+
+<p>I called it the harness. Before running anything, I wrote down what “the same image” means for us. Then I measured everything that made sense, how the images look, how long each step takes and how much memory it needs.</p>
+
+<ul>
+  <li><strong>Real artworks</strong> from production, plus a few images made on purpose to break things, like very smooth gradients, transparent images or photos taken sideways.</li>
+  <li><strong>Old and new, side by side.</strong> Every size and every deep zoom tile made by both versions, then compared.</li>
+</ul>
+
+<p>We also had years of history to learn from. There’s a Slack channel where people raise it whenever an image doesn’t look right. So I pointed an agent at the whole channel. It went through every report, pulled the images people had flagged, and compared them between versions, both by looking at them and with scientific measures. The cases that hurt us before became part of the checks.</p>
+
+<p>Because the bar was set before the run, a result couldn’t be talked into a pass afterwards. If a change didn’t meet it, it didn’t ship, no matter how fast it was.</p>
+
+<p>It also told me something just as useful: whether a change touches image quality at all. Most of them didn’t. They change where and when the work happens, not the pixels. Knowing that upfront meant those changes could move fast, and the careful checking went to the few that really changed how our images are made.</p>
+
+<p>Building it took a few days, with Opus doing most of the heavy lifting. A few years ago, this alone would have been a project. From then on, every risky change went through it before it shipped.</p>
+
+<h2 id="letting-the-models-lead-the-diagnosis">Letting the models lead the diagnosis</h2>
+
+<p>With timings for every step, I could stop guessing. I gave Opus and Fable the code and the numbers and asked: where is the time going, and what can we do about it?</p>
+
+<p>They came back with more ideas than I would have found on my own, and I could actually follow the explanation for each one.</p>
+
+<p>The models brought the ideas, but picking the order was on me. That part was easy: start with whatever eats the most time. Whether anything shipped at all was still up to the harness.</p>
+
+<h2 id="the-changes-we-made">The changes we made</h2>
+
+<p>I’m not an image-processing expert, and Gemini is a Ruby service I hadn’t worked in. So every change had to be easy to understand in one read, for me and for an AI reviewer:</p>
+
+<ul>
+  <li><strong>Small.</strong> One change per pull request.</li>
+  <li><strong>Reviewed twice.</strong> Every change gets an AI review and a human review.</li>
+  <li><strong>Easy to undo.</strong> Risky changes sit behind a switch that can be turned on or off, so rolling back is just turning it off.</li>
+  <li><strong>Watched.</strong> Staging first, then production, with an eye on how things go after every release.</li>
+</ul>
+
+<p>This paid off before anything even shipped. When we moved deep zoom into its own lane, the review caught that turning the switch on while images were already waiting could have skipped some of them, or processed others twice. We fixed it before merging. In one big change, that would have been easy to miss.</p>
+
+<p>Here are most of the changes we made, each one small on its own:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Change</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Timing every step</td>
+      <td>Shows where the time actually goes.</td>
+    </tr>
+    <tr>
+      <td>Lighter memory setup for image processing</td>
+      <td>Much less memory per image, with the same images.</td>
+    </tr>
+    <tr>
+      <td>Freeing each size’s copy right away</td>
+      <td>Less memory held during a job.</td>
+    </tr>
+    <tr>
+      <td>Uploading deep zoom tiles in parallel</td>
+      <td>Deep zoom finishes faster.</td>
+    </tr>
+    <tr>
+      <td>Deep zoom in its own lane</td>
+      <td>Everyday sizes no longer wait behind it.</td>
+    </tr>
+    <tr>
+      <td>Preparing the original once per image</td>
+      <td>Instead of once for every size we make.</td>
+    </tr>
+    <tr>
+      <td>Making each size from the next larger one</td>
+      <td>Less work per size. Behind a switch until the harness says yes.</td>
+    </tr>
+    <tr>
+      <td>Decoding thumbnails at a smaller size</td>
+      <td>Small crops no longer decode the whole original.</td>
+    </tr>
+    <tr>
+      <td>Bulk imports at low priority</td>
+      <td>Someone uploading one artwork doesn’t wait behind a big import.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="not-every-good-idea-paid-off">Not every good idea paid off</h2>
+
+<p>Many ideas were dropped along the way, and that was part of the plan.</p>
+
+<p>Some ideas we chose not to ship at all. A few would have changed image quality a little, while cutting processing a lot. They were probably worth it. But they were tricky to test, they would have needed product buy-in and more people involved, and they would have defeated the purpose of this project: faster, with the same images.</p>
+
+<p>Others were simply too tricky to review, for me and for a few other engineers I asked. If we can’t confidently review a change, we can’t confidently ship it, so I decided against those too.</p>
+
+<h2 id="what-i-learned-and-whats-next">What I learned, and what’s next</h2>
+
+<p>The biggest thing I learned is that the price of shipping changes like these is much lower than we thought, once you invest some time looking into it with AI. Every constraint we had around understanding a whole system, or around the complexity of making changes safely, deserves a second look. A harness, a way to review and a way to ship small are what let us move fast and safely. Today, Gemini is about three times more efficient, at more than twice the load, with the same images.</p>
+
+<p>And we’re not alone in this. Across the industry, people are revisiting things they had made peace with, and finding the same. I think the next few years will bring improvements that used to feel out of reach, to services, frameworks and even languages we thought were done improving.</p>
+
+<p>And this was the cheap part. With more investment, the crazier ideas start to look possible too, like moving Gemini to a faster image library, or even rewriting parts of it in Rust.</p>
+
+        </article>
+
+        <article class='post'>
+          <p style="padding-bottom: 0; margin-bottom:0;">
+            <a href="https://www.artsy.net/" style="background-image: none;">
+              <svg viewBox="0 0 510 510" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                <path transform="scale(1, -1) translate(0, -480)" d="M0 -32h512v512h-512v-512v0zM464 16h-80v80h-48v-80h-288v416h416v-416v0zM194 384h-40l-74 -186h38l20 52h72l19 -52h39l-74 186v0zM149 282l25 66l24 -66h-49v0z"></path>
+              </svg>
+            </a>
+          <p/>
+        </article>
+
+        <aside class="related-articles"></aside>
+
+      
+
+      </section>
+
+      <footer>
+        <article>
+
+          <section>
+            <h4>Author</h4>
+            <p> <a href="/author/mounir">Mounir Dhahri</a></p>
+            <p></a></p>
+          </section>
+
+          <section>
+            <h4>Post Meta</h4>
+            <p>Dec 21, 2026</p>
+            <p>Tagged: <a class='category' href='/blog/categories/ai/'>ai</a>, <a class='category' href='/blog/categories/engineering/'>engineering</a>, <a class='category' href='/blog/categories/images/'>images</a>, <a class='category' href='/blog/categories/performance/'>performance</a></p>
+          </section>
+          <br/>
+          <section>
+            <h4>Artsy OSS</h4>
+            <ul>
+              <li><a href='https://www.artsy.net'>Artsy.net</a></li>
+              <li><a href='https://github.com/artsy'>Github</a></li>
+              <li><a href='https://github.com/orgs/artsy/repositories?language=&q=&sort=&type=source'>Open Source</a></li>
+              <li><a href='https://www.artsy.net/jobs'>Careers</a></li>
+            </ul>
+          </section>
+
+          <section>
+            <h4>Blog</h4>
+            <ul>
+              <li><a href='http://artsy.github.io/blog/archives/'>Archives</a></li>
+              <!-- TODO: bring back a different version of site search  -->
+              <!-- <li><a href='http://artsy.github.io/search/'>Search</a></li> -->
+              <li><a href='https://github.com/artsy/artsy.github.io'>Code on GitHub</a></li>
+              <li><a href='https://github.com/artsy/artsy.github.io/edit/source/_posts/2026-12-21-making-image-processing-faster.markdown'>Fix typos in this post</a></li>
+            </ul>
+          </section>
+
+        </article>
+
+        <article>
+          <section>
+            <h4>Post Series on the Blog</h4>
+            <ul>
+              
+              <li><a href='/series/react-native-at-artsy/'>React Native at Artsy</a></li>
+              
+              <li><a href='/series/javascriptures/'>JavaScriptures</a></li>
+              
+              <li><a href='/series/stages-of-professional-growth/'>Stages of Professional Growth</a></li>
+              
+              <li><a href='/series/artsy-tech-stack/'>Artsy Tech Stack</a></li>
+              
+              <li><a href='/series/open-source-by-default/'>Open Source by Default</a></li>
+              
+            </ul>
+          </section>
+
+          <section>
+          
+          </section>
+        </article>
+
+      </footer>
+    </div>
+  </div>
+</body>
