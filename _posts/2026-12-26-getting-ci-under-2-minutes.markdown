@@ -86,7 +86,7 @@ It also lists the usual causes, how to track down an import issue like the one w
 
 ### The full list
 
-If you want to try this on your own repo, each row can be measured and undone on its own. Each one links to an example pull request, except the last, which is in our private partners app.
+If you want to try this on your own repo, each row can be measured and undone on its own. Some were already in place before this work. The ones from our public repos link to an example pull request.
 
 | Change | What it does | How it helped |
 | --- | --- | --- |
@@ -95,9 +95,16 @@ If you want to try this on your own repo, each row can be measured and undone on
 | [Split tests by past run time](https://github.com/artsy/metaphysics/pull/8255) | Machines finish at about the same time | With the row above, CI tests: 3m44s to 1m33s |
 | [Cut the import that links everything](https://github.com/artsy/eigen/pull/14701) | Jest stops treating every test as related | Tests related to a typical commit: 88% to under 1% in Eigen, 68% to 1% in Force |
 | [Run only related tests on pull requests](https://github.com/artsy/eigen/pull/14667) | Skips tests the change can’t affect | With the row above, test job: 3.1 to 1.7 min in Eigen, 2.6 to 1.1 in Force |
-| [Cache the installed packages](https://github.com/artsy/eigen/pull/14702) | Restores `node_modules` instead of unpacking it again | About 10s per job in Eigen |
+| [Cache `node_modules`](https://github.com/artsy/eigen/pull/14702) | Restores the installed packages instead of unpacking them again | About 10s per job in Eigen |
+| [Cache Jest’s transforms](https://github.com/artsy/eigen/pull/14405) | Reuses already compiled files between runs | Tests start on real work sooner |
+| [Compile tests with swc instead of Babel](https://github.com/artsy/force/pull/10598) | Uses `@swc/jest`, a faster compiler written in Rust | Force already uses it. It made no difference in our partners app, so measure first |
+| [Bundle with Rspack instead of Webpack](https://github.com/artsy/force/pull/14945) | A faster bundler written in Rust, which also minifies with swc | Faster builds in Force and our partners app |
 | [Scan only changed files for secrets](https://github.com/artsy/eigen/pull/14668) | A nightly job still scans everything | 2.6 min to 22s |
 | [Type-check with TypeScript 7](https://github.com/artsy/eigen/pull/14687) | Uses the new native compiler | On a warm run on a laptop: 5.7s to 0.9s in Metaphysics |
+| [Lint and format with Biome](https://github.com/artsy/force/pull/15017) | One fast tool instead of ESLint and Prettier | Linting is no longer something we wait for |
+| Run tests on a lighter build | Skips production work like minification and source maps | Tests don’t wait for the production build |
+| Give each branch its own Docker build cache | One branch’s lockfile change doesn’t clear everyone’s cache | Fewer builds from scratch |
+| [Skip setup until it’s needed](https://github.com/artsy/eigen/pull/14706) | Installs tools only when the job will use them | Less waiting before the real work |
 | Find and debug the slow tests | Identify if any tests are slowing down the suite and make them faster | In our case, one test file went from 149s to 60s on its own |
 
 ## Results
