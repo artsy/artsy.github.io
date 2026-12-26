@@ -48,6 +48,15 @@ Categories are aggregated from individual posts - adding a new one is as easy as
 
 More info in the [Jekyll docs](http://jekyllrb.com/docs/posts/).
 
+For a callout, start a quote with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`, the same as on GitHub:
+
+```md
+> [!NOTE]
+> Useful background for the reader.
+```
+
+![The five callout types as they appear on the blog](../images/docs/callouts.png)
+
 ## 3. Submitting Your Post
 
 ```bash
