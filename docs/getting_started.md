@@ -17,7 +17,7 @@ bundle exec rake build
 
 Some combination of the following might help:
 
-- Make sure you have a ruby version that works (e.g. 2.7.5)
+- Make sure you have a ruby version that works (e.g. 3.4.13)
 - Installing `v8` via homebrew: `brew install v8`
 - Installing the `libv8` gem using a specific version and v8 flag:
   `gem install libv8 -v '3.16.14.19' -- --with-system-v8`
