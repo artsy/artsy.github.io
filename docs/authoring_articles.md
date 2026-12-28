@@ -64,6 +64,8 @@ graph LR
   Draft --> Review --> Publish
 ```
 
+![A Mermaid flowchart and sequence diagram as they appear on the blog](../images/docs/mermaid.png)
+
 ## 3. Submitting Your Post
 
 ```bash
