@@ -70,8 +70,8 @@
     var full = room >= 200;
     tree.classList.toggle("toc-rail", !full);
     tree.style.width = full ? Math.min(room - 40, 280) + "px" : "";
-    // Waits for the page header to scroll away, and leaves before the footer.
-    tree.classList.toggle("visible", box.top < 140 && box.bottom > window.innerHeight / 2);
+    // Waits for the page header to scroll away.
+    tree.classList.toggle("visible", box.top < 140);
 
     var current = -1;
     headings.forEach(function(heading, i) {
