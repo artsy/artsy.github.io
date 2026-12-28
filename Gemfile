@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 gem 'rake'
-gem 'jekyll'
+gem 'jekyll', '~> 4.4'
 gem 'octopress-hooks'
 gem 'kramdown-parser-gfm'
 gem 'pry'
