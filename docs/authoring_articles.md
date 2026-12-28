@@ -57,6 +57,13 @@ For a callout, start a quote with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNIN
 
 ![The five callout types as they appear on the blog](../images/docs/callouts.png)
 
+For a diagram, write it in [Mermaid](https://mermaid.js.org/) inside a `mermaid` code block:
+
+```mermaid
+graph LR
+  Draft --> Review --> Publish
+```
+
 ## 3. Submitting Your Post
 
 ```bash
