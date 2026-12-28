@@ -39,8 +39,10 @@
   ].forEach(function(target) {
     var link = element("a", "", target[0]);
     link.href = target[1];
-    link.target = "_blank";
-    link.rel = "noopener";
+    if (target[0] !== "Email") {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
     share.appendChild(link);
   });
   var copy = element("button", "", "Copy URL");
@@ -60,9 +62,11 @@
   tree.appendChild(share);
   document.body.appendChild(tree);
 
+  var meta = document.querySelector(".meta-container");
   function update() {
     var box = post.getBoundingClientRect();
     var room = box.left + parseFloat(getComputedStyle(post).paddingLeft);
+    if (meta) room = Math.min(room, meta.getBoundingClientRect().left);
     var full = room >= 200;
     tree.classList.toggle("toc-rail", !full);
     tree.style.width = full ? Math.min(room - 40, 280) + "px" : "";
