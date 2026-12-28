@@ -57,16 +57,13 @@ This pattern is applied by providing a consistent way to represent a component's
 To get a sense of what this feels like, I've created a simplified version of the React components for one of the screens in our app, the  [full implementation is here][search-results]. You can see the original design, a prototype of how that is then split into components, then the tree structure for those components and finally the props for each component. 
 
 
-<div class="expand-please">
-<p>Warning: You may need to expand the width of this window to see the full diagram.</p>
+<div class='component-overview'>
+<div>
+<img src="/images/what-is-rn/simple-overview-render.png" width=269 height=474/>
 </div>
-
-<div style='flex:1; text-align:center;'>
-<img style=' margin-top: 20px; margin-right:20px;' src="/images/what-is-rn/simple-overview-render.png" width=269 height=474/>
-</div>
-<div style='flex:1'><center>{% include svg/rn/simple-component-overview.svg %}</center></div>
-<div style='flex:1' id='simple-components'>
-  <div class="component" style="height:474px; width: 249px; margin-top: 20px;" id='sc-v' data-props="{ query: 'Tracy', results: [{ name: 'Tracy Emin', url: 'img/tracy.png' }, { name: 'Tom Thompson', url: 'img/tom-t.png' }, { name: 'Tom Sachs', url: 'img/tom-s.png' }] }" data-title="View"><p>View</p>
+<div>{% include svg/rn/simple-component-overview.svg %}</div>
+<div id='simple-components'>
+  <div class="component" id='sc-v' data-props="{ query: 'Tracy', results: [{ name: 'Tracy Emin', url: 'img/tracy.png' }, { name: 'Tom Thompson', url: 'img/tom-t.png' }, { name: 'Tom Sachs', url: 'img/tom-s.png' }] }" data-title="View"><p>View</p>
     <div class="component" id='sc-v-textfield' data-props="{ text: 'Tracy', onChange: function(){} }" data-title="SearchQueryInput"><p>SearchQueryInput</p></div>
     <div class="component" id='sc-v-results' data-props="{ scrollEnabled: false }" data-title="ScrollView"><p>ScrollView</p>
       <div class="component" id='sc-v-results-tracey' data-props="{ name: 'Tracy Emin', url: 'img/tracy.png' }" data-title="ArtistResult"><p>ArtistResult</p></div>
@@ -76,12 +73,13 @@ To get a sense of what this feels like, I've created a simplified version of the
     <div class="component" id='sc-v-done' data-props="{ onTap: function(){} }" data-title="Button"><p>Button</p></div>
   </div>
 </div>
-<div id='simple-components-props' style='flex:1; ' >
-  <code><pre style="margin-top: 20px; width: 269px; height:452px;">// Hover on prototype for props
+<div id='simple-components-props'>
+  <code><pre>// Hover on prototype for props
 {
   ...
 }
   </pre></code>
+</div>
 </div>
 
 
