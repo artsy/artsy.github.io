@@ -1,6 +1,5 @@
 (function() {
-  var post = document.querySelector(".entry-content, article.post");
-  if (!post || !document.fragmentDirective) return;
+  if (!document.fragmentDirective) return;
 
   var label = "Copy link to quote";
   var button = document.createElement("button");
@@ -15,9 +14,30 @@
   function clean(text) { return text.replace(/\s+/g, " ").trim(); }
   // A bare "-" has a meaning of its own in a text fragment.
   function encode(text) { return encodeURIComponent(text).replace(/-/g, "%2D"); }
+  function closest(node, selector) {
+    return (node.nodeType === 1 ? node : node.parentNode).closest(selector);
+  }
   function block(node) {
-    var element = node.nodeType === 1 ? node : node.parentNode;
-    return element.closest("p, li, td, th, h1, h2, h3, h4, blockquote, figcaption");
+    return closest(node, "p, li, td, th, h1, h2, h3, h4, blockquote, figcaption");
+  }
+
+  // A triple click ends the selection outside the paragraph, so keep only the text in it.
+  function textOnly(range) {
+    var walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+    var node = walker.currentNode.nodeType === 3 ? walker.currentNode : walker.nextNode();
+    var text;
+    for (; node; node = walker.nextNode()) {
+      if (!range.intersectsNode(node)) continue;
+      var from = node === range.startContainer ? range.startOffset : 0;
+      var to = node === range.endContainer ? range.endOffset : node.length;
+      if (!node.data.slice(from, to).trim()) continue;
+      if (!text) {
+        text = document.createRange();
+        text.setStart(node, from);
+      }
+      text.setEnd(node, to);
+    }
+    return text;
   }
 
   // Browsers only match whole words, so a half-selected word is completed.
@@ -26,18 +46,17 @@
     var letter = /[\p{L}\p{N}_'’]/u;
     var start = whole.startContainer;
     var end = whole.endContainer;
-    var i;
-    if (start.nodeType === 3) {
-      i = whole.startOffset;
-      if (letter.test(start.data[i] || "")) while (i > 0 && letter.test(start.data[i - 1])) i--;
-      whole.setStart(start, i);
-    }
-    if (end.nodeType === 3) {
-      i = whole.endOffset;
-      if (letter.test(end.data[i - 1] || "")) while (i < end.length && letter.test(end.data[i])) i++;
-      whole.setEnd(end, i);
-    }
+    var i = whole.startOffset;
+    if (letter.test(start.data[i] || "")) while (i > 0 && letter.test(start.data[i - 1])) i--;
+    whole.setStart(start, i);
+    i = whole.endOffset;
+    if (letter.test(end.data[i - 1] || "")) while (i < end.length && letter.test(end.data[i])) i++;
+    whole.setEnd(end, i);
     return whole;
+  }
+
+  function inBody(node) {
+    return closest(node, ".entry-content, article.post:not([data-not-body])") && !closest(node, "pre");
   }
 
   function quoteLink(range) {
@@ -68,10 +87,8 @@
     button.hidden = true;
     var selection = getSelection();
     if (!selection.rangeCount || selection.isCollapsed) return;
-    var range = selection.getRangeAt(0);
-    var parent = range.commonAncestorContainer;
-    if (!post.contains(parent)) return;
-    if ((parent.nodeType === 1 ? parent : parent.parentNode).closest("pre")) return;
+    var range = textOnly(selection.getRangeAt(0));
+    if (!range || !inBody(range.startContainer) || !inBody(range.endContainer)) return;
 
     link = quoteLink(range);
     if (!link) return;
@@ -94,7 +111,9 @@
   button.addEventListener("click", function() {
     function done(message) {
       button.textContent = message;
-      setTimeout(function() { button.hidden = true; }, 1500);
+      setTimeout(function() {
+        if (button.textContent === message) button.hidden = true;
+      }, 1500);
     }
     navigator.clipboard.writeText(link).then(
       function() { done("Link copied"); },
