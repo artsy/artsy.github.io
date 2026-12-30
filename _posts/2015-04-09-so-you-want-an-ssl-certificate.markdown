@@ -242,7 +242,7 @@ SSL-Session:
 
 You want the *Verify return code: 0 (ok)* message at the bottom. Pay attention to other errors, a common one may be *verify error:num=19:self signed certificate in certificate chain*, which can be ignored and *verify error:num=20:unable to get local issuer certificate*, which is a real problem and means you're missing an intermediate certificate.
 
-A simpler way to check is to use the [GeoTrust SSL Checker](https://ssltools.geotrust.com/checker/views/certCheck.jsp). The certificate chain can go all the way up to the root, although including the root is not [technically necessary or recommended](http://security.stackexchange.com/questions/65332/ssl-root-certificate-optional).
+A simpler way to check is to use an online SSL checker such as [Generator Labs' SSL Checker](https://generatorlabs.com/ssl-checker). The certificate chain can go all the way up to the root, although including the root is not [technically necessary or recommended](http://security.stackexchange.com/questions/65332/ssl-root-certificate-optional).
 
 <img src='/images/2015-04-09-so-you-want-an-ssl-certificate/chain-equifax.png'>
 
